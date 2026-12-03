@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My Contributions{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container"><h1>My Contributions</h1><p>Track the status of what you have submitted.</p></div>
+</section>
+
+<div class="container pb-4">
+  <a href="{{ url_for('contrib.contribute') }}" class="btn btn-saffron mb-3"><i class="bi bi-plus-lg"></i> New Submission</a>
+
+  {% for c in items %}
+  <div class="info-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div>
+        <h5 class="mb-1">{{ c.title }}</h5>
+        <small class="text-muted">{{ c.category.name if c.category }} &middot; {{ c.state or 'No state given' }} &middot; {{ c.submitted_at.strftime('%d %b %Y') if c.submitted_at }}</small>
+      </div>
+      <span class="badge fs-6 bg-{{ {'pending': 'warning text-dark', 'approved': 'success', 'rejected': 'danger'}[c.status] }}">{{ c.status|capitalize }}</span>
+    </div>
+
+    <p class="mt-3 mb-2">{{ c.description | truncate(220) }}</p>
+
+    {% if c.admin_note %}
+    <div class="alert alert-secondary py-2 mb-2"><strong>Reviewer note:</strong> {{ c.admin_note }}</div>
+    {% endif %}
+
+    {% if c.status == 'pending' %}
+    <form method="post" action="{{ url_for('contrib.delete_contribution', contribution_id=c.contribution_id) }}"
+          onsubmit="return confirm('Withdraw this submission?');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Withdraw</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="text-center py-5 text-muted">You have not submitted anything yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

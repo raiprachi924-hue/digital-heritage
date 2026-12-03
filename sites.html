@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Manage Heritage Entries{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container"><h1>Heritage Entries</h1><p>Add, edit or remove entries.</p></div>
+</section>
+
+<div class="container pb-4">
+  {% set active = 'sites' %}{% include "admin/_nav.html" %}
+
+  <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
+    <form method="get" class="d-flex gap-2">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search title or state">
+      <button class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+    </form>
+    <a href="{{ url_for('admin.new_site') }}" class="btn btn-saffron"><i class="bi bi-plus-lg"></i> Add Heritage Entry</a>
+  </div>
+
+  <div class="table-responsive info-card p-0">
+    <table class="table table-hover align-middle mb-0 admin-table">
+      <thead>
+        <tr><th>Title</th><th>Category</th><th>State</th><th>Featured</th><th>Views</th><th class="text-end">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for s in results.items %}
+        <tr>
+          <td><strong>{{ s.title }}</strong></td>
+          <td>{{ s.category.name }}</td>
+          <td>{{ s.state }}</td>
+          <td>{% if s.is_featured %}<i class="bi bi-star-fill text-warning"></i>{% endif %}</td>
+          <td>{{ s.view_count }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('heritage.detail', site_id=s.site_id) }}" class="btn btn-sm btn-outline-secondary" title="View"><i class="bi bi-eye"></i></a>
+            <a href="{{ url_for('admin.edit_site', site_id=s.site_id) }}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+            <form method="post" action="{{ url_for('admin.delete_site', site_id=s.site_id) }}" class="d-inline"
+                  onsubmit="return confirm('Delete {{ s.title|e }}? This cannot be undone.');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No entries found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if results.pages > 1 %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center pagination-heritage">
+      {% for p in range(1, results.pages + 1) %}
+      <li class="page-item {{ 'active' if p == results.page }}">
+        <a class="page-link" href="{{ url_for('admin.sites', page=p, q=q) }}">{{ p }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

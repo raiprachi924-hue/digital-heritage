@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Review: {{ c.title }}{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container"><h1>Review Submission</h1></div>
+</section>
+
+<div class="container pb-4" style="max-width: 860px;">
+  <a href="{{ url_for('review.queue') }}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Back to queue</a>
+
+  <div class="info-card mt-3">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+      <h3 class="mb-0">{{ c.title }}</h3>
+      <span class="badge fs-6 bg-{{ {'pending': 'warning text-dark', 'approved': 'success', 'rejected': 'danger'}[c.status] }}">{{ c.status|capitalize }}</span>
+    </div>
+    <p class="text-muted mt-2">
+      By <strong>{{ c.user.username }}</strong> ({{ c.user.email }}) &middot;
+      {{ c.category.name if c.category }} &middot; {{ c.state or 'No state given' }} &middot;
+      {{ c.submitted_at.strftime('%d %b %Y, %H:%M') if c.submitted_at }}
+    </p>
+
+    {% if c.image_url %}
+    <img src="{{ c.image_url }}" alt="Submitted photo" class="img-fluid rounded mb-3" style="max-height: 360px;">
+    {% endif %}
+
+    <p style="white-space: pre-line;">{{ c.description }}</p>
+
+    {% if c.admin_note %}
+    <div class="alert alert-secondary"><strong>Reviewer note:</strong> {{ c.admin_note }}</div>
+    {% endif %}
+  </div>
+
+  {% if c.status == 'pending' %}
+  <div class="info-card">
+    <h5>Decision</h5>
+    <p class="text-muted small">Check the facts before approving. A reason is required when rejecting, and the contributor can see it.</p>
+
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label">Note to contributor</label>
+      <textarea name="note" rows="3" maxlength="255" class="form-control mb-3" placeholder="Optional for approval, required for rejection"></textarea>
+
+      <div class="d-flex gap-2">
+        <button formaction="{{ url_for('review.approve', contribution_id=c.contribution_id) }}" class="btn btn-success px-4">
+          <i class="bi bi-check-lg"></i> Approve and Publish
+        </button>
+        <button formaction="{{ url_for('review.reject', contribution_id=c.contribution_id) }}" class="btn btn-outline-danger px-4">
+          <i class="bi bi-x-lg"></i> Reject
+        </button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

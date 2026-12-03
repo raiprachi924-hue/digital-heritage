@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}{{ site.title }}{% endblock %}
+
+{% block content %}
+<section class="detail-banner">
+  {% if site.images %}
+    <img src="{{ site.images[0].image_url }}" alt="{{ site.title }}" class="detail-banner-img">
+  {% endif %}
+  <div class="container position-relative">
+    <a href="{{ url_for('heritage.explore') }}" class="back-link"><i class="bi bi-arrow-left"></i> Back to Explore</a>
+    <h1>{{ site.title }}</h1>
+    {% if current_user.is_authenticated %}
+    <form method="post" action="{{ url_for('heritage.toggle_favorite', site_id=site.site_id) }}" class="mt-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if site.site_id in fav_ids %}
+        <button class="btn btn-light btn-sm px-3"><i class="bi bi-heart-fill text-danger"></i> Saved &middot; click to remove</button>
+      {% else %}
+        <button class="btn btn-saffron btn-sm px-3"><i class="bi bi-heart"></i> Save to favorites</button>
+      {% endif %}
+    </form>
+    {% else %}
+    <a href="{{ url_for('auth.login') }}" class="btn btn-saffron btn-sm px-3 mt-3"><i class="bi bi-heart"></i> Log in to save</a>
+    {% endif %}
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <span class="pill"><i class="bi {{ site.category.icon }}"></i> {{ site.category.name }}</span>
+      <span class="pill"><i class="bi bi-geo-alt-fill"></i> {{ site.city }}, {{ site.state }}</span>
+      {% if site.period %}<span class="pill"><i class="bi bi-hourglass-split"></i> {{ site.period }}</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="info-card">
+        <h4><i class="bi bi-info-circle"></i> About</h4>
+        <p>{{ site.description }}</p>
+      </div>
+
+      {% if site.historical_background %}
+      <div class="info-card">
+        <h4><i class="bi bi-book"></i> Historical Background</h4>
+        <p>{{ site.historical_background }}</p>
+      </div>
+      {% endif %}
+
+      {% if site.interesting_facts %}
+      <div class="info-card">
+        <h4><i class="bi bi-lightbulb"></i> Interesting Facts</h4>
+        <p>{{ site.interesting_facts }}</p>
+      </div>
+      {% endif %}
+
+      {% if site.images|length > 1 %}
+      <div class="info-card">
+        <h4><i class="bi bi-images"></i> Gallery</h4>
+        <div class="row g-2">
+          {% for img in site.images %}
+          <div class="col-6 col-md-4"><img src="{{ img.image_url }}" alt="{{ img.caption or site.title }}" class="img-fluid rounded"></div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+      <div class="info-card">
+        <h5>Quick Facts</h5>
+        <ul class="list-unstyled quick-facts mb-0">
+          <li><span>Category</span><strong>{{ site.category.name }}</strong></li>
+          <li><span>State</span><strong>{{ site.state }}</strong></li>
+          <li><span>City</span><strong>{{ site.city }}</strong></li>
+          <li><span>Period</span><strong>{{ site.period or '-' }}</strong></li>
+          <li><span>Views</span><strong>{{ site.view_count }}</strong></li>
+        </ul>
+        {% if site.latitude and site.longitude %}
+        <a class="btn btn-saffron w-100 mt-3" target="_blank" rel="noopener"
+           href="https://www.openstreetmap.org/?mlat={{ site.latitude }}&mlon={{ site.longitude }}#map=13/{{ site.latitude }}/{{ site.longitude }}">
+          <i class="bi bi-map"></i> View on Map
+        </a>
+        {% endif %}
+      </div>
+
+      {% if related %}
+      <div class="info-card">
+        <h5>Related Heritage</h5>
+        {% for r in related %}
+        <a href="{{ url_for('heritage.detail', site_id=r.site_id) }}" class="related-item">
+          <i class="bi {{ r.category.icon }}"></i>
+          <div><strong>{{ r.title }}</strong><br><small>{{ r.state }}</small></div>
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

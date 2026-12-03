@@ -1,0 +1,11 @@
+<ul class="nav nav-pills admin-tabs mb-4">
+  <li class="nav-item"><a class="nav-link {{ 'active' if active == 'dash' }}" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Overview</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if active == 'sites' }}" href="{{ url_for('admin.sites') }}"><i class="bi bi-bank"></i> Heritage Entries</a></li>
+  <li class="nav-item">
+    <a class="nav-link {{ 'active' if active == 'contrib' }}" href="{{ url_for('review.queue') }}">
+      <i class="bi bi-inbox"></i> Contributions
+      {% if pending_count %}<span class="badge bg-danger">{{ pending_count }}</span>{% endif %}
+    </a>
+  </li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if active == 'users' }}" href="{{ url_for('admin.users') }}"><i class="bi bi-people"></i> Users</a></li>
+</ul>

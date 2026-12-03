@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+  <div class="auth-card">
+    <h2 class="text-center">Join Bharat Virasat</h2>
+    <p class="text-center text-muted">Create an account to save favourites and contribute heritage stories.</p>
+
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+
+      {% for field in [form.full_name, form.username, form.email, form.password, form.confirm] %}
+      <div class="mb-3">
+        {{ field.label(class="form-label") }}
+        {{ field(class="form-control" ~ (" is-invalid" if field.errors else "")) }}
+        {% for e in field.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      {% endfor %}
+
+      {{ form.submit(class="btn btn-saffron w-100 py-2") }}
+    </form>
+
+    <p class="text-center mt-3 mb-0">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

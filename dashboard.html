@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Admin Overview{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container"><h1>Admin Panel</h1><p>Manage heritage content and users.</p></div>
+</section>
+
+<div class="container pb-4">
+  {% set active = 'dash' %}{% include "admin/_nav.html" %}
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg"><div class="stat-card"><i class="bi bi-bank"></i><div class="num">{{ stats.sites }}</div><div>Heritage Entries</div></div></div>
+    <div class="col-6 col-lg"><div class="stat-card"><i class="bi bi-people"></i><div class="num">{{ stats.users }}</div><div>Users</div></div></div>
+    <div class="col-6 col-lg"><div class="stat-card"><i class="bi bi-shield-check"></i><div class="num">{{ stats.admins }}</div><div>Admins</div></div></div>
+    <div class="col-6 col-lg"><div class="stat-card"><i class="bi bi-heart"></i><div class="num">{{ stats.favorites }}</div><div>Favorites Saved</div></div></div>
+    <div class="col-12 col-lg"><div class="stat-card"><i class="bi bi-eye"></i><div class="num">{{ stats.views }}</div><div>Total Views</div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="info-card">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h5 class="mb-0">Latest Entries</h5>
+          <a href="{{ url_for('admin.new_site') }}" class="btn btn-saffron btn-sm"><i class="bi bi-plus-lg"></i> Add New</a>
+        </div>
+        {% for s in recent_sites %}
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span>{{ s.title }}</span><small class="text-muted">{{ s.state }}</small>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="info-card">
+        <h5>Newest Users</h5>
+        {% for u in recent_users %}
+        <div class="d-flex justify-content-between py-2 border-bottom">
+          <span>{{ u.username }}</span><span class="badge bg-{{ 'danger' if u.role == 'admin' else 'secondary' }}">{{ u.role }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

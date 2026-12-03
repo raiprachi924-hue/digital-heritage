@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container auth-wrap">
+  <div class="auth-card">
+    <div class="text-center mb-3">
+      <div class="avatar"><i class="bi bi-person-fill"></i></div>
+      <h3 class="mt-2 mb-0">{{ current_user.full_name or current_user.username }}</h3>
+      <span class="badge bg-{{ 'danger' if current_user.is_admin else 'secondary' }}">
+        {{ current_user.role|capitalize }}
+      </span>
+    </div>
+
+    <ul class="list-group list-group-flush mb-4">
+      <li class="list-group-item d-flex justify-content-between"><span>Username</span><strong>{{ current_user.username }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span>Email</span><strong>{{ current_user.email }}</strong></li>
+      <li class="list-group-item d-flex justify-content-between"><span>Member since</span><strong>{{ current_user.created_at.strftime('%d %b %Y') if current_user.created_at else '-' }}</strong></li>
+    </ul>
+
+    <h5>Edit profile</h5>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.full_name.label(class="form-label") }}
+        {{ form.full_name(class="form-control" ~ (" is-invalid" if form.full_name.errors else "")) }}
+        {% for e in form.full_name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+      {{ form.submit(class="btn btn-saffron w-100") }}
+    </form>
+  </div>
+</div>
+{% endblock %}

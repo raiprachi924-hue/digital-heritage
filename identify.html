@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Identify Heritage{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1><i class="bi bi-camera"></i> Identify Heritage</h1>
+    <p>Upload a photo of a monument, artwork or cultural object and our AI will try to identify it.</p>
+  </div>
+</section>
+
+<div class="container pb-4" style="max-width: 820px;">
+  <div class="info-card">
+    <form id="idForm" novalidate>
+      <label for="imageInput" class="drop-zone" id="dropZone">
+        <img id="preview" alt="Preview" class="d-none">
+        <div id="dropText">
+          <i class="bi bi-cloud-arrow-up" style="font-size:2.6rem;color:var(--saffron);"></i>
+          <p class="mb-0 mt-2"><strong>Click to choose a photo</strong></p>
+          <small class="text-muted">JPG, PNG or WEBP, up to 5 MB</small>
+        </div>
+      </label>
+      <input type="file" id="imageInput" accept=".jpg,.jpeg,.png,.webp" class="d-none">
+      <button class="btn btn-saffron w-100 mt-3 py-2" id="idBtn" type="submit" disabled>
+        <i class="bi bi-search"></i> Identify
+      </button>
+    </form>
+  </div>
+
+  <div id="resultArea"></div>
+  <small class="text-muted d-block mt-2">AI identification can be wrong. Treat results as a helpful guess and verify important facts.</small>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const CSRF = "{{ csrf_token() }}";
+  const input = document.getElementById("imageInput");
+  const preview = document.getElementById("preview");
+  const dropText = document.getElementById("dropText");
+  const btn = document.getElementById("idBtn");
+  const resultArea = document.getElementById("resultArea");
+  const MAX_BYTES = 5 * 1024 * 1024;
+
+  function el(tag, className, text) {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    if (text !== undefined) e.textContent = text;   // textContent keeps AI text safe
+    return e;
+  }
+
+  function showMessage(kind, text) {
+    resultArea.innerHTML = "";
+    const box = el("div", "alert alert-" + kind, text);
+    resultArea.appendChild(box);
+  }
+
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    resultArea.innerHTML = "";
+    if (!file) { btn.disabled = true; return; }
+    if (file.size > MAX_BYTES) {
+      showMessage("danger", "That file is larger than 5 MB.");
+      input.value = ""; btn.disabled = true; return;
+    }
+    preview.src = URL.createObjectURL(file);
+    preview.classList.remove("d-none");
+    dropText.classList.add("d-none");
+    btn.disabled = false;
+  });
+
+  function renderResult(data) {
+    resultArea.innerHTML = "";
+    const card = el("div", "info-card");
+
+    if (!data.identified) {
+      card.appendChild(el("h4", "", "Could not identify this as Indian heritage"));
+      card.appendChild(el("p", "mb-0", data.explanation || "Try a clearer photo of a monument, artwork or craft."));
+      resultArea.appendChild(card);
+      return;
+    }
+
+    const head = el("div", "d-flex flex-wrap justify-content-between align-items-start gap-2");
+    head.appendChild(el("h3", "mb-0", data.name));
+    const colours = { high: "success", medium: "warning text-dark", low: "secondary" };
+    head.appendChild(el("span", "badge fs-6 bg-" + colours[data.confidence], data.confidence + " confidence"));
+    card.appendChild(head);
+
+    const meta = [data.category, data.location].filter(Boolean).join(" | ");
+    if (meta) card.appendChild(el("p", "text-muted mt-2", meta));
+    card.appendChild(el("p", "", data.explanation));
+
+    if (data.matches.length) {
+      card.appendChild(el("h5", "mt-4", "In our heritage library"));
+      data.matches.forEach((m) => {
+        const a = el("a", "related-item");
+        a.href = m.url;
+        a.appendChild(el("i", "bi bi-bank"));
+        const info = el("div");
+        info.appendChild(el("strong", "", m.title));
+        info.appendChild(document.createElement("br"));
+        info.appendChild(el("small", "", m.location));
+        a.appendChild(info);
+        card.appendChild(a);
+      });
+    } else {
+      card.appendChild(el("p", "text-muted mb-0 mt-3", "We do not have this in our library yet. You could add it through the Contribute page."));
+    }
+    resultArea.appendChild(card);
+  }
+
+  document.getElementById("idForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const file = input.files[0];
+    if (!file) return;
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Analysing...';
+    resultArea.innerHTML = "";
+
+    const fd = new FormData();
+    fd.append("image", file);
+
+    try {
+      const res = await fetch("{{ url_for('ai.identify_api') }}", {
+        method: "POST",
+        headers: { "X-CSRFToken": CSRF },
+        body: fd
+      });
+      const data = await res.json();
+      if (!res.ok) showMessage("danger", data.error || "Something went wrong.");
+      else renderResult(data);
+    } catch (err) {
+      showMessage("danger", "Could not reach the server. Please try again.");
+    } finally {
+      btn.innerHTML = '<i class="bi bi-search"></i> Identify';
+      btn.disabled = false;
+    }
+  });
+</script>
+{% endblock %}

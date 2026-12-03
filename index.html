@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="container text-center">
+    <p class="hero-kicker">Preserve &middot; Explore &middot; Celebrate</p>
+    <h1 class="hero-title">Discover the Living Heritage of India</h1>
+    <p class="hero-sub">Monuments, art, dance, festivals and traditions, documented and shared with the world.</p>
+
+    <form class="hero-search" action="{{ url_for('heritage.explore') }}" method="get">
+      <div class="input-group input-group-lg">
+        <input type="text" name="q" class="form-control" placeholder="Search Taj Mahal, Hampi, Bharatanatyam...">
+        <button class="btn btn-saffron px-4" type="submit"><i class="bi bi-search"></i></button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="stats-strip">
+  <div class="container">
+    <div class="row text-center g-3">
+      <div class="col-4"><div class="stat-num">{{ stats.sites }}</div><div class="stat-label">Heritage Entries</div></div>
+      <div class="col-4"><div class="stat-num">{{ stats.categories }}</div><div class="stat-label">Categories</div></div>
+      <div class="col-4"><div class="stat-num">{{ stats.states }}</div><div class="stat-label">Regions Covered</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="container section-block">
+  <h2 class="section-title">Explore by Category</h2>
+  <div class="row g-3">
+    {% for c in categories %}
+    <div class="col-6 col-md-3">
+      <a href="{{ url_for('heritage.explore', category=c.category_id) }}" class="category-tile">
+        <i class="bi {{ c.icon }}"></i>
+        <span>{{ c.name }}</span>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container section-block">
+  <h2 class="section-title">Featured Heritage</h2>
+  <div class="row g-4">
+    {% for s in featured %}
+      {% include "partials/_card.html" %}
+    {% else %}
+      <p class="text-muted">No featured entries yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

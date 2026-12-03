@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Review Contributions{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container"><h1>User Contributions</h1><p>Review submissions before they go public.</p></div>
+</section>
+
+<div class="container pb-4">
+  {% set active = 'contrib' %}{% include "admin/_nav.html" %}
+
+  <ul class="nav nav-tabs mb-3">
+    {% for s in ['pending', 'approved', 'rejected', 'all'] %}
+    <li class="nav-item">
+      <a class="nav-link {{ 'active' if status == s }}" href="{{ url_for('review.queue', status=s) }}">{{ s|capitalize }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <div class="table-responsive info-card p-0">
+    <table class="table table-hover align-middle mb-0 admin-table">
+      <thead><tr><th>Title</th><th>By</th><th>Category</th><th>State</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+        {% for c in items %}
+        <tr>
+          <td><strong>{{ c.title }}</strong>{% if c.image_url %} <i class="bi bi-image text-muted" title="Has photo"></i>{% endif %}</td>
+          <td>{{ c.user.username }}</td>
+          <td>{{ c.category.name if c.category }}</td>
+          <td>{{ c.state }}</td>
+          <td><span class="badge bg-{{ {'pending': 'warning text-dark', 'approved': 'success', 'rejected': 'danger'}[c.status] }}">{{ c.status }}</span></td>
+          <td class="text-end"><a href="{{ url_for('review.view', contribution_id=c.contribution_id) }}" class="btn btn-sm btn-outline-primary">Review</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Nothing here.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

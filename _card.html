@@ -1,0 +1,35 @@
+<div class="col-md-6 col-lg-4">
+  <div class="heritage-card h-100 position-relative">
+
+    {% if current_user.is_authenticated %}
+    <form method="post" action="{{ url_for('heritage.toggle_favorite', site_id=s.site_id) }}" class="fav-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="fav-btn {{ 'active' if s.site_id in fav_ids }}"
+              title="{{ 'Remove from favorites' if s.site_id in fav_ids else 'Save to favorites' }}">
+        <i class="bi {{ 'bi-heart-fill' if s.site_id in fav_ids else 'bi-heart' }}"></i>
+      </button>
+    </form>
+    {% else %}
+    <a href="{{ url_for('auth.login') }}" class="fav-form fav-btn" title="Log in to save favorites">
+      <i class="bi bi-heart"></i>
+    </a>
+    {% endif %}
+
+    <div class="card-art">
+      {% if s.images %}
+        <img src="{{ s.images[0].image_url }}" alt="{{ s.title }}" loading="lazy">
+      {% else %}
+        <i class="bi {{ s.category.icon }}"></i>
+      {% endif %}
+      <span class="card-badge">{{ s.category.name }}</span>
+    </div>
+    <div class="card-body-custom">
+      <h5>{{ s.title }}</h5>
+      <p class="loc"><i class="bi bi-geo-alt-fill"></i> {{ s.city }}, {{ s.state }}</p>
+      <p class="desc">{{ (s.description or '') | truncate(110) }}</p>
+      <a href="{{ url_for('heritage.detail', site_id=s.site_id) }}" class="read-more stretched-link">
+        Read more <i class="bi bi-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</div>

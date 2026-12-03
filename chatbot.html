@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Heritage Chatbot{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1><i class="bi bi-chat-dots"></i> Virasat Guide</h1>
+    <p>Ask anything about Indian monuments, arts, festivals and traditions.</p>
+  </div>
+</section>
+
+<div class="container pb-4" style="max-width: 820px;">
+  <div class="chat-shell">
+    <div id="chatBox" class="chat-box">
+      <div class="msg bot">Namaste! I am Virasat Guide. Ask me about monuments, classical dances, festivals, crafts and more.</div>
+    </div>
+
+    <div class="chat-chips" id="chips">
+      <button type="button" class="chip">Who built the Taj Mahal?</button>
+      <button type="button" class="chip">What is the history of Hampi?</button>
+      <button type="button" class="chip">What is Bharatanatyam?</button>
+      <button type="button" class="chip">Famous festivals of Rajasthan?</button>
+      <button type="button" class="chip">Importance of Madhubani painting?</button>
+    </div>
+
+    <form id="chatForm" class="chat-input" autocomplete="off">
+      <input type="text" id="chatText" class="form-control" maxlength="500" placeholder="Type your question..." required>
+      <button class="btn btn-saffron px-4" id="sendBtn" type="submit"><i class="bi bi-send-fill"></i></button>
+    </form>
+    <small class="text-muted d-block mt-2">AI answers can contain mistakes. Please verify important facts.</small>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const CSRF = "{{ csrf_token() }}";
+  const box = document.getElementById("chatBox");
+  const form = document.getElementById("chatForm");
+  const input = document.getElementById("chatText");
+  const sendBtn = document.getElementById("sendBtn");
+  let history = [];
+
+  function addMessage(role, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + role;
+    div.textContent = text;            // textContent (not innerHTML) so replies can never inject HTML
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  async function ask(question) {
+    addMessage("user", question);
+    const typing = addMessage("bot typing", "Thinking...");
+    sendBtn.disabled = true;
+
+    try {
+      const res = await fetch("{{ url_for('ai.chat') }}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-CSRFToken": CSRF },
+        body: JSON.stringify({ message: question, history: history })
+      });
+      const data = await res.json();
+      typing.remove();
+
+      if (!res.ok) {
+        addMessage("bot error", data.error || "Something went wrong. Please try again.");
+      } else {
+        addMessage("bot", data.reply);
+        history.push({ role: "user", text: question });
+        history.push({ role: "bot", text: data.reply });
+        history = history.slice(-6);
+      }
+    } catch (err) {
+      typing.remove();
+      addMessage("bot error", "Could not reach the server. Please check your connection.");
+    } finally {
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = "";
+    ask(q);
+  });
+
+  document.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", () => ask(chip.textContent));
+  });
+</script>
+{% endblock %}

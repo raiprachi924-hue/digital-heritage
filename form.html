@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Contribute{% endblock %}
+
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>Contribute to Our Heritage</h1>
+    <p>Share local monuments, traditions, crafts or cultural stories. An administrator reviews every submission before it is published.</p>
+  </div>
+</section>
+
+<div class="container pb-4" style="max-width: 760px;">
+  <div class="info-card">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        {{ form.title.label(class="form-label") }}
+        {{ form.title(class="form-control" ~ (" is-invalid" if form.title.errors else ""), placeholder="e.g. Kolam designs of Tamil Nadu") }}
+        {% for e in form.title.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          {{ form.category_id.label(class="form-label") }}
+          {{ form.category_id(class="form-select") }}
+        </div>
+        <div class="col-md-6 mb-3">
+          {{ form.state.label(class="form-label") }}
+          {{ form.state(class="form-control" ~ (" is-invalid" if form.state.errors else "")) }}
+          {% for e in form.state.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+        </div>
+      </div>
+
+      <div class="mb-3">
+        {{ form.description.label(class="form-label") }}
+        {{ form.description(class="form-control" ~ (" is-invalid" if form.description.errors else ""), rows=7, placeholder="Tell us what it is, where it is, its history and why it matters (at least 30 characters).") }}
+        {% for e in form.description.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="mb-3">
+        {{ form.image.label(class="form-label") }}
+        {{ form.image(class="form-control" ~ (" is-invalid" if form.image.errors else ""), accept=".jpg,.jpeg,.png,.webp") }}
+        {% for e in form.image.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+
+      <div class="form-check mb-4">
+        {{ form.confirm(class="form-check-input" ~ (" is-invalid" if form.confirm.errors else "")) }}
+        {{ form.confirm.label(class="form-check-label") }}
+        {% for e in form.confirm.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      </div>
+
+      {{ form.submit(class="btn btn-saffron px-5") }}
+    </form>
+  </div>
+</div>
+{% endblock %}
